@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mani in pasta</title>
+<meta name="description" content="Gioco 3D per bambini: impasta, condisci, inforna e servi pizze e pani.">
+<meta property="og:title" content="Mani in pasta">
+<meta property="og:description" content="Gioco 3D per bambini: impasta, condisci, inforna e servi pizze e pani.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://schengatto.github.io/mani-in-pasta/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0f2a5c;--blue:#1c4fb4;--sky:#e6effc;--red:#d92e1c;--yel:#ffcf3a;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#173f92;color:var(--ink);font:500 16px/1.35 Grandstander,"Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Banco da lavoro con l'impasto"></canvas>
+
+<style>
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(5vh,20px) 16px max(5vh,20px);text-align:center;pointer-events:none}
+#start h1{margin:0;font-weight:800;font-size:clamp(46px,11vw,104px);line-height:.95;color:#fff;text-shadow:0 3px 0 #0f2a5c,0 6px 24px #0f2a5c99}
+#start div{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+.big{min-height:64px;padding:14px 28px 10px;border-radius:32px;background:var(--red);color:#fff;font-weight:700;font-size:22px;box-shadow:0 5px 0 #8f1608,0 10px 24px #0005}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1608}
+.big.y{background:var(--yel);color:var(--ink);box-shadow:0 5px 0 #b98a00,0 10px 24px #0005}
+#start p{margin:0;color:#fff;font-weight:700;text-shadow:0 2px 8px #000a}
+</style>
+<section id="start">
+  <h1>Mani in pasta</h1>
+  <p id="wait">Accendo il forno…</p>
+  <div id="go" hidden><button class="big" id="goP">Faccio la pizza</button><button class="big y" id="goB">Faccio il pane</button></div>
+</section>
+
+<style>
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#steps{flex:1 1 auto;display:flex;margin:0 auto;padding:6px;list-style:none;background:#fff;border-radius:30px;max-width:720px;box-shadow:0 3px 0 #0f2a5c55;pointer-events:none}
+#steps li{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:24px;color:#6b7fa8;font-size:16px}
+#steps b{font-weight:700;padding-top:3px}
+#steps svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+#steps li.on{background:var(--yel);color:var(--ink);flex-grow:1.35}
+#steps li.ok{color:#23782a}
+#steps li.ok svg{fill:#d5f0d2}
+#ut{display:flex;gap:8px;margin-left:auto}
+.rb{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #0f2a5c55;flex:none}
+.rb:active{transform:translateY(2px)}
+.rb svg{width:27px;height:27px;fill:none;stroke:var(--blue);stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.rb:disabled{opacity:.45}
+#rec{order:9;margin-right:auto;background:#fff;border-radius:18px;padding:8px 10px;box-shadow:0 3px 0 #0f2a5c55}
+#rec b{display:block;font-size:16px;line-height:1.2}
+#rec ul{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;list-style:none}
+#rec li{position:relative;width:40px;height:40px;border-radius:50%;background:var(--sky) center/cover;font-size:13px;font-weight:700}
+#rec li span{position:absolute;right:-6px;bottom:-4px;background:var(--ink);color:#fff;border-radius:10px;padding:2px 5px 0;line-height:1.2}
+#rec li.ok span{background:#2c8a2f}#rec li.ok{box-shadow:0 0 0 3px #2c8a2f}
+#say{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;font-size:20px;padding:12px 24px 9px;border-radius:26px;max-width:calc(100vw - 32px);width:max-content;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:3}
+#say.on{opacity:.96}
+#tags{position:fixed;inset:0;pointer-events:none}
+#tags button{position:absolute;left:0;top:0;width:clamp(66px,17.500vw,120px);height:clamp(84px,20vw,120px);pointer-events:auto;display:flex;align-items:flex-end;justify-content:center;padding:0}
+#tags b{background:#fff;border-radius:16px;padding:5px 10px 2px;font-weight:700;font-size:clamp(13px,3.400vw,16px);line-height:1.25;box-shadow:0 3px 0 #0f2a5c55;transform:translateY(55%)}
+#tags [aria-pressed=true] b{background:var(--yel)}
+#tags .lock b{opacity:.55}
+@keyframes pu{50%{transform:scale(1.08)}}@keyframes pt{50%{transform:translateY(55%) scale(1.16)}}
+.big.pulse{animation:pu .9s infinite}#tags .pulse b{animation:pt .9s infinite;background:var(--yel)}
+#bub{position:fixed;left:50%;top:120px;width:310px;background:#fff;border-radius:26px;padding:12px 18px 10px;box-shadow:0 5px 0 #0f2a5c55;pointer-events:none}
+#bub p{margin:0;font-weight:700;font-size:18px;line-height:1.2}
+#bub .hs{display:flex;gap:3px;margin-bottom:6px}#bub i svg{width:34px;height:34px;display:block;fill:#dfe6f3}#bub i.f svg{fill:#e8283c}
+#bub .is{display:flex;gap:8px;margin-top:8px}#bub .is span{width:52px;height:52px;border-radius:50%;background:var(--sky) center/cover}
+@media(max-width:759px){#tags b{padding:4px 6px 1px}#steps b{display:none}#steps li.on b{display:inline}#steps li.on{flex-grow:2.600}#steps{flex-basis:100%;max-width:none}.rb{width:44px;height:44px}#rec{order:0;max-width:calc(100% - 160px);padding:5px 8px}#rec ul{gap:7px;margin-top:3px}#rec li{width:32px;height:32px}#bub{left:10px!important;top:72px!important;width:calc(100% - 20px);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 14px 8px}#bub[hidden]{display:none}#bub .hs,#bub .is{margin:0}#bub .is span{width:42px;height:42px}#bub i svg{width:26px;height:26px}}
+</style>
+<div id="tags" hidden></div>
+<div id="top" hidden>
+  <ol id="steps" aria-label="Passi"></ol>
+  <div id="rec" hidden></div>
+  <div id="ut">
+  <button class="rb" id="bRec" aria-label="Ricette"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg></button>
+  <button class="rb" id="bShop" aria-label="La mia vetrina"><svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8"/></svg></button>
+  <button class="rb" id="bSnd" aria-label="Suoni"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button>
+  </div>
+</div>
+<div id="bub" role="status" hidden></div>
+
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -4px 0 var(--yel);padding:10px 0 8px}
+#dock .in{max-width:1100px;margin:auto}
+#hd{display:flex;align-items:center;gap:12px;padding:0 12px 4px}
+#hd .rb{background:var(--sky);box-shadow:none}
+#hd div{flex:1}
+#hd h2{margin:0;font-size:clamp(19px,5vw,28px);line-height:1.05;font-weight:800}
+#hd p{margin:3px 0 0;line-height:1.15}
+#bNext{min-height:58px;padding:12px 24px 8px;font-size:clamp(18px,4.800vw,24px);flex:none}
+#bNext.off{background:#c3cde0;box-shadow:0 5px 0 #97a5c2;color:#40527a}
+#kbar{height:16px;margin:6px 16px 8px;border-radius:8px;background:var(--sky);overflow:hidden}
+#kbar b{display:block;height:100%;width:0;background:var(--red);border-radius:8px;transition:width .3s}
+#chips{display:flex;gap:6px;padding:6px 12px 0;overflow-x:auto;scrollbar-width:none}
+#chips button{flex:none;min-height:44px;min-width:48px;padding:4px 14px 0;border-radius:22px;border:2px solid var(--sky);font-weight:700}
+#chips button[aria-pressed=true]{border-color:var(--blue);background:var(--sky)}
+#chips i{flex:none;align-self:center;font-style:normal;font-weight:700;padding:4px 2px 0 6px}
+#shelf{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:thin;overscroll-behavior-x:contain}
+#shelf button{flex:none;width:90px;padding:4px 2px 2px;border-radius:18px;font-size:14px;line-height:1.1;text-align:center}
+#shelf .im{display:block;width:72px;height:72px;margin:0 auto 5px;border-radius:50%;background:var(--sky) center/cover;border:3px solid var(--sky)}
+#shelf button[aria-pressed=true]{background:var(--yel)}
+#shelf button[aria-pressed=true] .im{border-color:var(--ink)}
+#shelf .im svg{width:100%;height:100%;padding:14px;fill:none;stroke:var(--blue);stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+#act{position:absolute;right:12px;bottom:calc(100% + 14px);display:flex;gap:8px;align-items:center}
+.pl{min-height:48px;padding:8px 18px 4px;border-radius:24px;background:#fff;font-weight:700;box-shadow:0 3px 0 #0f2a5c55}
+#bakeUI{padding:8px 18px 12px}
+#gauge .bar{position:relative;height:26px;border-radius:13px;background:linear-gradient(90deg,#f7edd8 0 28%,#efc877 48%,#d48a2e 62%,#7d4417 80%,#1d120c)}
+#gauge .bar b{position:absolute;top:-6px;width:10px;height:38px;margin-left:-5px;border-radius:5px;background:var(--red);border:2px solid #fff;box-shadow:0 0 0 2px var(--ink)}
+#gauge p{display:flex;justify-content:space-between;margin:8px 0 0;font-weight:700}
+#nameUI{display:flex;gap:8px;padding:8px 12px 4px}
+#nameUI input{flex:1 1 150px;font:inherit;font-weight:700;min-height:48px;border:3px solid var(--blue);border-radius:24px;padding:6px 18px 2px;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text}
+#nameUI button{min-height:48px;border-radius:24px;padding:6px 18px 2px;font-weight:700;background:var(--blue);color:#fff;flex:none}
+.side #dock{left:auto;top:0;width:var(--sw);border-radius:22px 0 0 22px;box-shadow:-4px 0 0 var(--yel);overflow:visible;padding:8px 0}
+.side #dock .in{height:100%;display:flex;flex-direction:column}
+.side #work{flex:1;min-height:0;display:flex;flex-direction:column}
+.side #shelf{flex-wrap:wrap;overflow:hidden auto;align-content:flex-start;flex:1}
+.side #shelf button{width:78px;font-size:13px}.side #shelf .im{width:54px;height:54px}
+.side #chips{flex:none}.side #nameUI{flex:none}
+.side #hd h2{font-size:19px}.side #hd p{display:none}.side #bNext{min-height:46px;padding:8px 16px 4px;font-size:17px}.side #hd{gap:8px}.side #hd .rb{width:44px;height:44px}
+.side #act{right:calc(100% + 14px);bottom:12px}.side #say{left:auto;right:calc(100% + 14px);bottom:66px;transform:none;font-size:16px;max-width:calc(100vw - var(--sw) - 28px)}
+.side #top{right:calc(var(--sw) + 12px)}.side #steps b{display:none}.side #steps li.on b{display:none}.side #steps li{min-height:40px}.side #steps{flex-basis:0;padding:4px}.side .rb{width:44px;height:44px}.side #rec{max-width:180px}
+.side #bub{left:10px!important;top:64px!important;width:210px}.side #bub i svg{width:26px;height:26px}.side #bub p{font-size:16px}
+</style>
+<div id="dock" hidden>
+  <div id="say" role="status"></div>
+  <div id="act"><button class="pl" id="bAgain" hidden>Rimetti in forno</button><button class="pl" id="bAll">Ovunque</button><button class="rb" id="bUndo" aria-label="Annulla"><svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-2"/></svg></button></div>
+  <div class="in">
+    <div id="hd"><button class="rb" id="bBack" aria-label="Passo precedente"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg></button><div><h2 id="stT"></h2><p id="stH"></p></div><button class="big" id="bNext">Avanti</button></div>
+    <div id="kbar" hidden><b></b></div>
+    <div id="bakeUI" hidden><div id="gauge"><div class="bar"><b id="ndl"></b></div><p><span id="clock"></span></p></div></div>
+    <div id="work">
+      <div id="chips"></div>
+      <div id="shelf"></div>
+      <div id="nameUI" hidden><input id="nm" maxlength="24" autocomplete="off" placeholder="Dai un nome alla tua creazione" aria-label="Nome della creazione"><button id="bSave">In vetrina</button></div>
+    </div>
+  </div>
+</div>
+
+<style>
+dialog{border:0;border-radius:28px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100% - 32px);color:var(--ink);background:#fff;box-shadow:0 0 0 6px var(--yel)}
+dialog::backdrop{background:#0f2a5cbb}
+dialog header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 6px 22px;position:sticky;top:0;background:#fff;z-index:1}
+dialog h2{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+dialog .x{background:var(--sky);box-shadow:none}
+#dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:10px 18px 22px}
+#dl>*{background:var(--sky);border-radius:20px;padding:12px;text-align:left;font-weight:700}
+#dl img{width:100%;border-radius:12px;display:block;margin-bottom:8px}
+#dl .r{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#dl .r span{width:36px;height:36px;border-radius:50%;background:#fff center/cover}
+#dl .e{grid-column:1/-1;padding:28px 20px}
+</style>
+<dialog id="dlg"><header><h2 id="dt"></h2><button class="rb x" id="dx" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="dl"></div></dialog>
+
+<script src="lib/three.min.js"></script>
+<script src="js/toppings.js"></script>
+<script src="js/dough.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/guests.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
